@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>음악실의 괴담 ver.2: 봉인된 소금 명인의 선율</title>
+<style>
+  /* ===== 폰트 임포트 ===== */
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700;900&family=Noto+Sans+KR:wght@300;400;700&display=swap');
+
+  /* ===== CSS 변수 — 소금 버전: 짙은 남색·청록 포인트 ===== */
+  :root {
+    --bg-dark: #050810;
+    --bg-mid: #090e1a;
+    --bg-card: #0d1322;
+    --blue-deep: #0a1f6e;
+    --blue-bright: #1a4acc;
+    --blue-glow: #3d8cff;
+    --teal-glow: #00d4c8;
+    --green-ok: #00cc88;
+    --gold: #c8b84b;
+    --text-white: #e8eef8;
+    --text-dim: #7a8aaa;
+    --border-dark: #1a2a4a;
+    --shadow-blue: 0 0 20px rgba(61,140,255,0.4);
+    --shadow-green: 0 0 20px rgba(0,204,136,0.5);
+    --red-bright: #cc2200;
+    --red-glow: #ff3311;
+  }
+
+  /* ===== 전체 리셋 ===== */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg-dark);
+    color: var(--text-white);
+    font-family: 'Noto Sans KR', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== 배경: 소금 특유의 청아한 물결 느낌 ===== */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(ellipse at 15% 40%, rgba(61,140,255,0.07) 0%, transparent 55%),
+      radial-gradient(ellipse at 85% 20%, rgba(0,212,200,0.05) 0%, transparent 45%),
+      radial-gradient(ellipse at 50% 90%, rgba(26,74,204,0.06) 0%, transparent 50%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ===== 스크린 ===== */
+  .screen {
+    display: none;
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    padding: 20px;
+    animation: fadeIn 0.6s ease;
+  }
+  .screen.active { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ===== 시작 화면 ===== */
+  #screen-intro { text-align: center; gap: 24px; }
+
+  .intro-title {
+    font-family: 'Noto Serif KR', serif;
+    font-size: clamp(1.5rem, 5vw, 2.7rem);
+    font-weight: 900;
+    color: var(--blue-glow);
+    text-shadow: 0 0 30px rgba(61,140,255,0.9), 0 0 70px rgba(0,212,200,0.3);
+    letter-spacing: 0.05em;
+    line-height: 1.35;
+    animation: flickerBlue 3.5s infinite;
+  }
+  @keyframes flickerBlue {
+    0%,100%{opacity:1}
+    91%{opacity:1} 92%{opacity:0.6} 93%{opacity:1} 95%{opacity:0.4} 96%{opacity:1}
+  }
+
+  .intro-subtitle {
+    font-family: 'Noto Serif KR', serif;
+    font-size: clamp(0.85rem, 2.5vw, 1.05rem);
+    color: var(--teal-glow);
+    letter-spacing: 0.12em;
+  }
+
+  .intro-story {
+    max-width: 620px;
+    background: rgba(13,19,34,0.93);
+    border: 1px solid var(--blue-deep);
+    border-radius: 8px;
+    padding: 26px 28px;
+    font-size: clamp(0.85rem, 2vw, 1rem);
+    color: var(--text-dim);
+    line-height: 1.9;
+    box-shadow: var(--shadow-blue), inset 0 0 40px rgba(0,0,0,0.5);
+  }
+  .intro-story strong { color: var(--blue-glow); }
+  .intro-story em { color: var(--teal-glow); font-style: normal; }
+
+  .btn-start {
+    background: var(--blue-deep);
+    color: var(--text-white);
+    border: 2px solid var(--blue-bright);
+    padding: 16px 48px;
+    font-size: 1.2rem;
+    font-family: 'Noto Serif KR', serif;
+    font-weight: 700;
+    border-radius: 4px;
+    cursor: pointer;
+    letter-spacing: 0.15em;
+    transition: all 0.2s;
+    animation: pulseBlue 2s infinite;
+  }
+  .btn-start:hover {
+    background: var(--blue-bright);
+    box-shadow: 0 0 35px rgba(61,140,255,0.8);
+    transform: scale(1.03);
+  }
+  @keyframes pulseBlue {
+    0%,100%{box-shadow:0 0 10px rgba(26,74,204,0.4)}
+    50%{box-shadow:0 0 28px rgba(61,140,255,0.8)}
+  }
+
+  /* ===== HUD ===== */
+  #hud {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(5,8,16,0.96);
+    border-bottom: 1px solid var(--blue-deep);
+    padding: 10px 20px;
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+  }
+  #hud.visible { display: flex; }
+
+  .hud-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  #timer-display {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--blue-glow);
+    text-shadow: 0 0 10px rgba(61,140,255,0.7);
+    letter-spacing: 0.1em;
+    min-width: 80px;
+  }
+  #timer-display.urgent { animation: blinkRed 0.5s infinite; color: var(--red-glow); }
+  @keyframes blinkRed { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  .hud-stage-label {
+    font-size: 0.85rem;
+    color: var(--teal-glow);
+    letter-spacing: 0.08em;
+    text-align: center;
+    flex: 1;
+  }
+
+  #score-display {
+    font-size: 0.9rem;
+    color: var(--text-dim);
+    min-width: 80px;
+    text-align: right;
+  }
+
+  .progress-bar-wrap {
+    background: rgba(26,42,74,0.5);
+    border-radius: 2px;
+    height: 4px;
+    overflow: hidden;
+  }
+  #progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--blue-deep), var(--teal-glow));
+    border-radius: 2px;
+    transition: width 0.5s ease;
+    box-shadow: 0 0 8px rgba(0,212,200,0.5);
+  }
+
+  /* ===== 스토리 화면 ===== */
+  #screen-story { gap: 20px; text-align: center; padding-top: 80px; }
+
+  .story-stage-num {
+    font-size: 0.8rem;
+    color: var(--blue-bright);
+    letter-spacing: 0.2em;
+  }
+
+  .story-title {
+    font-family: 'Noto Serif KR', serif;
+    font-size: clamp(1.2rem, 4vw, 2rem);
+    font-weight: 900;
+    color: var(--blue-glow);
+    text-shadow: 0 0 20px rgba(61,140,255,0.7);
+  }
+
+  .story-text {
+    max-width: 580px;
+    background: rgba(13,19,34,0.93);
+    border: 1px solid var(--border-dark);
+    border-left: 3px solid var(--blue-bright);
+    padding: 20px 24px;
+    font-size: clamp(0.9rem, 2.2vw, 1.05rem);
+    color: var(--text-dim);
+    line-height: 1.95;
+    text-align: left;
+    border-radius: 4px;
+  }
+  .story-text em  { color: var(--teal-glow); font-style: normal; }
+  .story-text strong { color: var(--blue-glow); }
+
+  .btn-continue {
+    background: transparent;
+    color: var(--teal-glow);
+    border: 1px solid var(--teal-glow);
+    padding: 12px 36px;
+    font-size: 1rem;
+    font-family: 'Noto Serif KR', serif;
+    border-radius: 4px;
+    cursor: pointer;
+    letter-spacing: 0.1em;
+    transition: all 0.2s;
+  }
+  .btn-continue:hover { background: rgba(0,212,200,0.1); box-shadow: 0 0 18px rgba(0,212,200,0.3); }
+
+  /* ===== 퀴즈 화면 ===== */
+  #screen-quiz { padding-top: 80px; gap: 20px; width: 100%; max-width: 700px; margin: 0 auto; }
+
+  .quiz-narrative {
+    width: 100%;
+    font-size: 0.9rem;
+    color: var(--teal-glow);
+    text-align: center;
+    font-style: italic;
+    min-height: 24px;
+    letter-spacing: 0.05em;
+  }
+
+  .quiz-card {
+    width: 100%;
+    background: rgba(13,19,34,0.97);
+    border: 1px solid var(--border-dark);
+    border-radius: 8px;
+    padding: 28px;
+    box-shadow: var(--shadow-blue), inset 0 0 50px rgba(0,0,0,0.3);
+    transition: transform 0.1s;
+  }
+  .quiz-card.shake { animation: shake 0.4s ease; border-color: var(--red-bright); box-shadow: 0 0 30px rgba(204,34,0,0.7); }
+  @keyframes shake {
+    0%,100%{transform:translateX(0)} 20%{transform:translateX(-8px)} 40%{transform:translateX(8px)}
+    60%{transform:translateX(-6px)} 80%{transform:translateX(6px)}
+  }
+  .quiz-card.glow-green { border-color: var(--green-ok); box-shadow: var(--shadow-green); }
+
+  .quiz-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+
+  .quiz-badge {
+    font-size: 0.75rem;
+    background: var(--blue-deep);
+    color: var(--teal-glow);
+    padding: 3px 10px;
+    border-radius: 2px;
+    border: 1px solid var(--blue-bright);
+    letter-spacing: 0.08em;
+  }
+  .quiz-qnum { font-size: 0.8rem; color: var(--text-dim); }
+
+  .quiz-question {
+    font-family: 'Noto Serif KR', serif;
+    font-size: clamp(1rem, 2.5vw, 1.2rem);
+    line-height: 1.75;
+    color: var(--text-white);
+    margin-bottom: 24px;
+  }
+
+  /* 운지법 시각화 박스 */
+  .fingering-display {
+    background: rgba(5,8,16,0.8);
+    border: 1px solid var(--blue-deep);
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin-bottom: 18px;
+    font-family: monospace;
+    font-size: 1.1rem;
+    color: var(--teal-glow);
+    letter-spacing: 0.2em;
+    text-align: center;
+  }
+  .fingering-display span { color: var(--text-dim); font-size: 0.8rem; display: block; margin-top: 4px; letter-spacing: 0.05em; font-family: 'Noto Sans KR', sans-serif; }
+
+  /* 선택지 */
+  .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .option-btn {
+    background: rgba(26,42,74,0.35);
+    border: 1px solid var(--border-dark);
+    color: var(--text-white);
+    padding: 14px 12px;
+    font-size: clamp(0.85rem, 2vw, 0.95rem);
+    font-family: 'Noto Sans KR', sans-serif;
+    border-radius: 6px;
+    cursor: pointer;
+    text-align: left;
+    line-height: 1.5;
+    transition: all 0.15s;
+  }
+  .option-btn:hover:not(:disabled) {
+    background: rgba(26,74,204,0.3);
+    border-color: var(--blue-bright);
+    transform: translateY(-1px);
+  }
+  .option-btn.correct { background: rgba(0,90,50,0.4); border-color: var(--green-ok); color: #88ffcc; box-shadow: 0 0 12px rgba(0,204,136,0.3); }
+  .option-btn.wrong   { background: rgba(120,20,0,0.3); border-color: var(--red-bright); color: #ff9988; }
+  .option-btn:disabled { cursor: not-allowed; }
+
+  /* 피드백 */
+  .feedback-box {
+    margin-top: 16px;
+    padding: 14px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    display: none;
+  }
+  .feedback-box.show    { display: block; animation: fadeIn 0.3s ease; }
+  .feedback-box.correct { background: rgba(0,80,45,0.4); border: 1px solid var(--green-ok);  color: #88ffcc; }
+  .feedback-box.wrong   { background: rgba(80,10,0,0.4); border: 1px solid var(--red-bright); color: #ff9988; }
+  .feedback-icon { font-size: 1.2rem; margin-right: 6px; }
+
+  /* 다음 버튼 */
+  .btn-next {
+    display: none;
+    background: var(--blue-deep);
+    color: var(--text-white);
+    border: 1px solid var(--blue-bright);
+    padding: 12px 32px;
+    font-size: 1rem;
+    font-family: 'Noto Serif KR', serif;
+    border-radius: 4px;
+    cursor: pointer;
+    letter-spacing: 0.1em;
+    transition: all 0.2s;
+    align-self: flex-end;
+  }
+  .btn-next.show  { display: block; animation: fadeIn 0.3s ease; }
+  .btn-next:hover { background: var(--blue-bright); transform: scale(1.03); }
+
+  /* ===== 클리어 화면 ===== */
+  #screen-clear { gap: 20px; text-align: center; padding-top: 80px; }
+  .clear-icon  { font-size: 3rem; animation: bounceIn 0.5s ease; }
+  @keyframes bounceIn { 0%{transform:scale(0)} 60%{transform:scale(1.15)} 100%{transform:scale(1)} }
+  .clear-title { font-family: 'Noto Serif KR', serif; font-size: clamp(1.3rem, 4vw, 2rem); font-weight: 900; color: var(--green-ok); text-shadow: 0 0 20px rgba(0,204,136,0.6); }
+  .clear-text  { max-width: 500px; color: var(--text-dim); line-height: 1.85; font-size: 0.95rem; }
+
+  /* ===== 최종 화면 ===== */
+  #screen-final { gap: 24px; text-align: center; padding-top: 80px; }
+  .final-story {
+    max-width: 580px;
+    background: rgba(13,19,34,0.93);
+    border: 1px solid var(--blue-deep);
+    padding: 22px 26px;
+    border-radius: 6px;
+    color: var(--text-dim);
+    line-height: 1.9;
+    font-size: 0.95rem;
+  }
+  .final-story strong { color: var(--blue-glow); }
+
+  /* ===== 최종 퀴즈 특수 연출 ===== */
+  #screen-quiz.final-stage .quiz-card {
+    border-color: var(--gold);
+    box-shadow: 0 0 30px rgba(200,184,75,0.3), inset 0 0 50px rgba(0,0,0,0.5);
+  }
+
+  /* ===== 승리 화면 ===== */
+  #screen-victory, #screen-gameover { gap: 24px; text-align: center; }
+
+  .victory-title {
+    font-family: 'Noto Serif KR', serif;
+    font-size: clamp(1.5rem, 5vw, 2.5rem);
+    font-weight: 900;
+    color: var(--teal-glow);
+    text-shadow: 0 0 30px rgba(0,212,200,0.8);
+    animation: goldShine 2s infinite;
+  }
+  @keyframes goldShine {
+    0%,100%{text-shadow:0 0 20px rgba(0,212,200,0.5)}
+    50%{text-shadow:0 0 45px rgba(0,212,200,1),0 0 90px rgba(61,140,255,0.4)}
+  }
+
+  .gameover-title {
+    font-family: 'Noto Serif KR', serif;
+    font-size: clamp(1.5rem, 5vw, 2.5rem);
+    font-weight: 900;
+    color: var(--red-glow);
+    text-shadow: 0 0 30px rgba(255,51,17,0.8);
+    animation: flickerBlue 0.5s infinite;
+  }
+
+  .result-box {
+    max-width: 520px;
+    background: rgba(13,19,34,0.93);
+    border: 1px solid var(--border-dark);
+    padding: 26px;
+    border-radius: 8px;
+    color: var(--text-dim);
+    line-height: 1.85;
+  }
+  .result-score { font-size: 1.8rem; font-family: 'Noto Serif KR', serif; color: var(--teal-glow); margin-top: 14px; }
+
+  /* ===== 폭죽 ===== */
+  .confetti-container { position: fixed; inset: 0; pointer-events: none; z-index: 200; overflow: hidden; }
+  .confetti-piece {
+    position: absolute;
+    width: 8px; height: 12px;
+    top: -20px;
+    border-radius: 2px;
+    animation: confettiFall linear forwards;
+  }
+  @keyframes confettiFall {
+    0%  { transform: translateY(0) rotate(0deg);    opacity: 1; }
+    100%{ transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* ===== 오답 제재 ===== */
+  #penalty-flash {
+    position: fixed; inset: 0;
+    background: rgba(160,20,0,0.5);
+    pointer-events: none; z-index: 500; opacity: 0;
+  }
+  #penalty-flash.flash { animation: redFlash 0.7s ease-out forwards; }
+  @keyframes redFlash { 0%{opacity:1} 30%{opacity:0.75} 100%{opacity:0} }
+
+  #penalty-popup {
+    position: fixed; top: 50%; left: 50%;
+    transform: translate(-50%,-50%) scale(0.6);
+    font-family: 'Noto Serif KR', serif;
+    font-size: clamp(2.5rem, 10vw, 5rem);
+    font-weight: 900;
+    color: #ff2222;
+    text-shadow: 0 0 30px rgba(255,0,0,0.9), 0 0 60px rgba(255,0,0,0.4);
+    pointer-events: none; z-index: 600; opacity: 0; white-space: nowrap;
+  }
+  #penalty-popup.show { animation: penaltyPop 1s cubic-bezier(0.22,1,0.36,1) forwards; }
+  @keyframes penaltyPop {
+    0%  {opacity:0;transform:translate(-50%,-50%) scale(0.5)}
+    20% {opacity:1;transform:translate(-50%,-50%) scale(1.15)}
+    50% {opacity:1;transform:translate(-50%,-50%) scale(1)}
+    80% {opacity:1;transform:translate(-50%,-60%) scale(1)}
+    100%{opacity:0;transform:translate(-50%,-80%) scale(0.9)}
+  }
+
+  #timer-display.penalty-shake { animation: timerShake 0.5s ease, timerWhiteFlash 0.5s ease !important; }
+  @keyframes timerShake {
+    0%,100%{transform:translateX(0)}
+    15%{transform:translateX(-6px) rotate(-3deg)} 30%{transform:translateX(6px) rotate(3deg)}
+    45%{transform:translateX(-5px)} 60%{transform:translateX(5px)} 75%{transform:translateX(-3px)}
+  }
+  @keyframes timerWhiteFlash {
+    0%,100%{color:var(--blue-glow)}
+    30%{color:#ffffff;text-shadow:0 0 30px #ff0000,0 0 60px #ff0000}
+    60%{color:#ff4444}
+  }
+
+  #hud.penalty-border { animation: hudFlashBlue 0.6s ease forwards; }
+  @keyframes hudFlashBlue {
+    0%,100%{border-bottom-color:var(--blue-deep);box-shadow:none}
+    30%{border-bottom-color:#ff3311;box-shadow:0 4px 30px rgba(255,51,17,0.7)}
+    60%{border-bottom-color:#ff6644;box-shadow:0 2px 15px rgba(255,51,17,0.4)}
+  }
+
+  /* ===== 버튼 공통 ===== */
+  .btn-retry {
+    background: transparent;
+    color: var(--teal-glow);
+    border: 1px solid var(--teal-glow);
+    padding: 12px 36px;
+    font-size: 1rem;
+    font-family: 'Noto Serif KR', serif;
+    border-radius: 4px;
+    cursor: pointer;
+    letter-spacing: 0.1em;
+    transition: all 0.2s;
+    margin-top: 8px;
+  }
+  .btn-retry:hover { background: rgba(0,212,200,0.12); }
+
+  /* ===== 장식선 ===== */
+  .deco-line {
+    display: flex; align-items: center; gap: 12px;
+    color: var(--blue-deep); font-size: 0.8rem; letter-spacing: 0.2em;
+  }
+  .deco-line::before,.deco-line::after {
+    content:''; flex:1; height:1px;
+    background: linear-gradient(90deg, transparent, var(--blue-bright), transparent);
+  }
+
+  /* ===== 반응형 ===== */
+  @media (max-width: 480px) {
+    .options-grid { grid-template-columns: 1fr; }
+    #screen-quiz  { padding: 72px 12px 20px; }
+    .quiz-card    { padding: 20px 16px; }
+  }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg-dark); }
+  ::-webkit-scrollbar-thumb { background: var(--blue-deep); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- ===== HUD ===== -->
+<div id="hud">
+  <div class="hud-top">
+    <div id="timer-display">⏳ 10:00</div>
+    <div class="hud-stage-label" id="hud-stage-label">음악실의 괴담 ver.2</div>
+    <div id="score-display">진행: 0/20</div>
+  </div>
+  <div class="progress-bar-wrap">
+    <div id="progress-bar" style="width:0%"></div>
+  </div>
+</div>
+
+<!-- ===== 시작 화면 ===== -->
+<div id="screen-intro" class="screen active">
+  <div class="intro-title">🎶 음악실의 괴담 ver.2<br>봉인된 소금 명인의 선율</div>
+  <div class="deco-line">어둠 속 선율이 너희를 부른다</div>
+  <div class="intro-story">
+    <p>…복도 끝 음악실에서 <strong>옆으로 부는 피리 소리</strong>가 새어나온다.</p>
+    <p>아무도 없을 시간인데.</p>
+    <br>
+    <p>문손잡이를 잡는 순간, 불이 꺼진다.</p>
+    <p>어둠 속에서 누군가의 목소리가 울린다.</p>
+    <br>
+    <p><strong>"소금(簫琴) 명인의 악보를 건드린 자…<br>
+    이 선율의 비밀을 풀지 못하면,<br>
+    그 소리와 함께 영원히 봉인될 것이다."</strong></p>
+    <br>
+    <p>창문이 잠긴다. 시계가 거꾸로 돌기 시작한다.</p>
+    <p><em>…소금의 비밀을 풀어야만 탈출할 수 있다.</em></p>
+  </div>
+  <div class="intro-subtitle">총 3단계 · 20문제 · 제한 시간 10분 · 오답 시 -10초</div>
+  <button class="btn-start" onclick="startGame()">🎶 음악실 입장</button>
+</div>
+
+<!-- ===== 스토리 화면 ===== -->
+<div id="screen-story" class="screen">
+  <div class="story-stage-num" id="story-stage-num"></div>
+  <div class="story-title"     id="story-title"></div>
+  <div class="deco-line"       id="story-deco"></div>
+  <div class="story-text"      id="story-text"></div>
+  <button class="btn-continue" onclick="startStageQuiz()">▶ 계속하기</button>
+</div>
+
+<!-- ===== 퀴즈 화면 ===== -->
+<div id="screen-quiz" class="screen">
+  <div class="quiz-narrative" id="quiz-narrative"></div>
+  <div class="quiz-card" id="quiz-card">
+    <div class="quiz-meta">
+      <span class="quiz-badge" id="quiz-badge">1단계</span>
+      <span class="quiz-qnum"  id="quiz-qnum">Q1 / 7</span>
+    </div>
+    <div class="quiz-question"  id="quiz-question"></div>
+    <div id="fingering-area"></div><!-- 운지 시각화 영역 -->
+    <div class="options-grid"   id="options-grid"></div>
+    <div class="feedback-box"   id="feedback-box"></div>
+  </div>
+  <button class="btn-next" id="btn-next" onclick="nextQuestion()">다음 문제 →</button>
+</div>
+
+<!-- ===== 클리어 화면 ===== -->
+<div id="screen-clear" class="screen">
+  <div class="clear-icon"  id="clear-icon">🗝️</div>
+  <div class="clear-title" id="clear-title">1단계 통과!</div>
+  <div class="deco-line"></div>
+  <div class="clear-text"  id="clear-text"></div>
+  <button class="btn-continue" onclick="proceedAfterClear()">다음 단계로 →</button>
+</div>
+
+<!-- ===== 최종 탈출 화면 ===== -->
+<div id="screen-final" class="screen">
+  <div class="story-title" style="color:var(--gold)">🔐 최종 봉인 해제</div>
+  <div class="final-story">
+    <p>음악실 전체가 떨리기 시작한다.</p>
+    <p>벽에서 소금 명인의 목소리가 울린다.</p>
+    <br>
+    <p><strong>"마지막 관문이다… 소금의 모든 것을 기억하고 있느냐…"</strong></p>
+    <br>
+    <p>이 문제를 풀면 봉인이 영원히 해제된다.</p>
+  </div>
+  <button class="btn-continue" onclick="startFinalQuestion()">⚡ 마지막 문제 도전!</button>
+</div>
+
+<!-- ===== 승리 화면 ===== -->
+<div id="screen-victory" class="screen">
+  <div class="victory-title">🎶 탈출 성공!</div>
+  <div class="deco-line">봉인의 선율이 해방되었다</div>
+  <div class="result-box" style="max-width:560px">
+    <p style="font-size:1.1rem;color:var(--text-white);line-height:2">
+      <strong style="color:var(--teal-glow)">"…청아한 소리가 울려 퍼진다."</strong>
+    </p>
+    <p style="color:var(--text-dim);line-height:1.95">
+      오랫동안 봉인되었던 음악실 문이<br>
+      <strong style="color:var(--teal-glow)">빛과 함께 천천히</strong> 열린다.<br>
+      꺼져 있던 불이 하나씩 켜지고,<br>
+      소금의 맑고 투명한 선율이<br>
+      <strong style="color:var(--teal-glow)">온 복도를 가득 채운다.</strong>
+    </p>
+    <br>
+    <p style="color:var(--text-dim);line-height:1.95">
+      먼지 쌓인 악보 위에 파란 빛이 내려앉으며,<br>
+      봉인됐던 소금 명인의 편지가 스스로 펼쳐진다.
+    </p>
+    <br>
+    <p style="font-family:'Noto Serif KR',serif;font-size:1.05rem;color:var(--gold);line-height:2.1;border-left:3px solid var(--teal-glow);padding-left:16px;font-style:italic">
+      "이 선율을 기억해라.<br>
+      소금의 숨결은 수백 년을 건너<br>
+      오늘, 너희의 입김과 손끝에서<br>
+      다시 살아났다.<br>
+      너희는 진정한 소금 명인이다."
+    </p>
+    <div class="result-score" id="victory-score" style="margin-top:20px"></div>
+  </div>
+  <button class="btn-retry" onclick="resetGame()">🔄 다시 도전하기</button>
+</div>
+
+<!-- ===== 게임 오버 화면 ===== -->
+<div id="screen-gameover" class="screen">
+  <div class="gameover-title">💀 봉인… 실패</div>
+  <div class="deco-line" style="color:var(--blue-deep)">선율이 어둠 속으로 사라졌다</div>
+  <div class="result-box">
+    <p>시계가 멈췄다. 소금의 소리도 사라졌다.</p>
+    <br>
+    <p><strong style="color:var(--red-glow)">"…결국 이 선율과 함께 봉인되었구나."</strong></p>
+    <div class="result-score" id="gameover-score"></div>
+  </div>
+  <button class="btn-retry" onclick="resetGame()">🔄 다시 도전하기</button>
+</div>
+
+<!-- 폭죽 / 오답 오버레이 -->
+<div class="confetti-container" id="confetti-container"></div>
+<div id="penalty-flash"></div>
+<div id="penalty-popup">⏳ -10초!</div>
+
+<!-- ================================================================
+     ✦ SCRIPT ✦
+================================================================ -->
+<script>
+// ============================================================
+// ===== 퀴즈 데이터 =====
+// ============================================================
+
+const STAGES = [
+
+  // ══════════════════════════════════════════════════
+  // 1단계: 소금(簫琴)이란 무엇인가 — 악기 기본 지식
+  // ══════════════════════════════════════════════════
+  {
+    id: 1,
+    title: "어둠 속의 선율: 소금을 깨워라",
+    deco: "소금 기본 지식",
+    story:
+      `"…삐이—"\n\n` +
+      `어디선가 옆으로 부는 피리 소리가 들린다.\n\n` +
+      `칠판 위에 <strong>소금(簫琴)</strong>이라는 두 글자가 희미하게 빛난다.\n\n` +
+      `"이 악기의 이름을 아는 자만이 앞으로 나아갈 수 있다…"\n\n` +
+      `<em>소금의 비밀을 풀어라.</em>`,
+    clearIcon: "🎶",
+    clearTitle: "선율이 깨어났다! 1단계 통과!",
+    clearText:
+      "잠겨있던 첫 번째 문이 삐걱이며 열린다.\n" +
+      "\"소금을 알고 있군… 하지만 악보를 읽지 못하면 소용없다.\"",
+    questions: [
+      {
+        // Q1
+        narrative: "칠판에 두 글자가 떠오른다… 소금(簫琴)…",
+        question: "소금은 어떻게 소리를 내는 악기일까?",
+        options: [
+          "① 세로로 들고 입으로 불어 소리 낸다.",
+          "② 옆으로 들고 입으로 불어 소리 낸다.",
+          "③ 줄을 튕겨서 소리 낸다.",
+          "④ 채로 두드려 소리 낸다."
+        ],
+        answer: 1,
+        feedback: {
+          correct: "맞아! 소금은 가로로 들고 옆으로 부는 가로피리야. 서양 플루트와 비슷한 방식이지.",
+          wrong:   "소금은 옆으로 들고 부는 가로피리야. 세로로 부는 단소와는 다르지!"
+        }
+      },
+      {
+        // Q2
+        narrative: "어둠 속에서 소금 소리가 울린다… 이 악기는 어디서 왔을까…",
+        question: "소금(小笒)은 어떤 악기들과 같은 '가로피리' 계열일까? 같은 계열이 아닌 악기는?",
+        options: [
+          "① 대금 (큰 가로피리)",
+          "② 중금 (중간 가로피리)",
+          "③ 단소 (세로 피리)",
+          "④ 소금 (작은 가로피리)"
+        ],
+        answer: 2,
+        feedback: {
+          correct: "맞아! 단소는 세로로 들고 부는 피리야. 대금·중금·소금은 모두 옆으로 부는 가로피리 계열이지.",
+          wrong:   "단소는 세로로 부는 피리! 대금·중금·소금은 옆으로 부는 가로피리 계열이야."
+        }
+      },
+      {
+        // Q3
+        narrative: "창백한 손이 소금을 들어 올린다…",
+        question: "소금의 앞면 지공(손가락 구멍)은 몇 개일까?",
+        options: ["① 4개", "② 5개", "③ 6개", "④ 7개"],
+        answer: 2,
+        feedback: {
+          correct: "맞아! 앞면에 6개의 지공이 있어. 왼손이 위 3개, 오른손이 아래 3개를 담당하지.",
+          wrong:   "앞면 지공은 6개야! 왼손(위 3개) + 오른손(아래 3개)."
+        }
+      },
+      {
+        // Q4
+        narrative: "귀신이 속삭인다… '왼손과 오른손의 자리를 알아라…'",
+        question: "소금을 연주할 때 왼손과 오른손이 담당하는 구멍의 위치로 올바른 것은?",
+        options: [
+          "① 왼손 → 아래쪽 3개, 오른손 → 위쪽 3개",
+          "② 왼손 → 위쪽 3개, 오른손 → 아래쪽 3개",
+          "③ 왼손 → 왼쪽 3개, 오른손 → 오른쪽 3개",
+          "④ 왼손 → 오른쪽 3개, 오른손 → 왼쪽 3개"
+        ],
+        answer: 1,
+        feedback: {
+          correct: "정확해! 왼손이 위쪽 3개, 오른손이 아래쪽 3개를 담당해. 왼손 엄지는 뒷구멍도 맡지.",
+          wrong:   "왼손 → 위쪽 3개, 오른손 → 아래쪽 3개야! 왼손 엄지는 뒷면 엄지구멍도 담당해."
+        }
+      },
+      {
+        // Q5
+        narrative: "소리가 점점 낮아진다… 낮은 음을 찾아라…",
+        question: "소금에서 구멍을 많이 막을수록 소리는 어떻게 변할까?",
+        options: [
+          "① 소리가 점점 높아진다.",
+          "② 소리가 점점 낮아진다.",
+          "③ 소리의 높낮이는 구멍과 관계없다.",
+          "④ 소리가 커진다."
+        ],
+        answer: 1,
+        feedback: {
+          correct: "맞아! 구멍을 많이 막을수록 낮은 소리가 나. 반대로 하나씩 열수록 음이 올라가지.",
+          wrong:   "구멍을 많이 막을수록 소리는 낮아져! '다 막으면 가장 낮은 음'이라고 기억해."
+        }
+      },
+      {
+        // Q6
+        narrative: "소금 소리의 비밀… 구멍만이 전부가 아니다…",
+        question: "소금은 같은 운지(손가락 모양)로도 다른 음을 낼 수 있다. 그 이유는 무엇일까?",
+        options: [
+          "① 악기 크기가 달라지기 때문에",
+          "② 입김의 세기와 각도에 따라 음이 달라지기 때문에",
+          "③ 청공의 막이 바뀌기 때문에",
+          "④ 손가락 힘에 따라 소리가 달라지기 때문에"
+        ],
+        answer: 1,
+        feedback: {
+          correct: "정답! 소금은 운지 + 입김 세기·각도가 함께 음을 결정해. 약하게 불면 낮은 음, 세게 불면 한 옥타브 위로 올라가.",
+          wrong:   "입김 세기와 각도가 핵심이야! 같은 손 모양이라도 세게 불면 더 높은 음(배음)이 나."
+        }
+      },
+      {
+        // Q7 — 1단계 마무리
+        narrative: "칠판이 흔들리며 암호 자물쇠가 나타난다…",
+        question: "🔐 1단계 최종 암호: 소금에 대한 설명으로 틀린 것은?",
+        options: [
+          "① 옆으로 들고 부는 가로피리다.",
+          "② 앞면에 지공이 6개 있다.",
+          "③ 청공에 막을 붙이면 특유의 떨림 소리가 난다.",
+          "④ 구멍을 많이 열수록 낮은 소리가 난다."
+        ],
+        answer: 3,
+        feedback: {
+          correct: "철컥! 맞아, 구멍을 많이 열수록 소리는 높아져. 낮은 소리는 막아야 나지. 1단계 통과!",
+          wrong:   "④번이 틀렸어! 구멍을 열수록 음이 '올라가'— 높아지는 거야."
+        }
+      }
+    ]
+  },
+
+  // ══════════════════════════════════════════════════
+  // 2단계: 소금의 7음 음계 — 율명 익히기
+  // ══════════════════════════════════════════════════
+  {
+    id: 2,
+    title: "봉인된 악보: 7음 음계의 방",
+    deco: "소금 음계와 율명",
+    story:
+      `두 번째 방으로 들어서자\n` +
+      `벽 전체에 알 수 없는 한자들이 빼곡하게 새겨져 있다.\n\n` +
+      `<strong>임… 남… 무… 황… 태… 고… 중…</strong>\n\n` +
+      `"이 일곱 글자의 순서를 모르면\n` +
+      `이 방에서 절대 나갈 수 없다…"\n\n` +
+      `<em>소금의 7음 음계를 기억해내라.</em>`,
+    clearIcon: "📜",
+    clearTitle: "악보의 봉인이 풀렸다! 2단계 통과!",
+    clearText:
+      "벽의 한자들이 빛을 내며 올바른 순서로 정렬된다.\n" +
+      "\"음계를 알고 있군… 이제 직접 손을 움직여봐라.\"",
+    questions: [
+      {
+        // Q8
+        narrative: "한자들이 벽에서 떠올라 흩어진다…",
+        question: "소금의 7음 음계를 낮은 음부터 높은 음 순서대로 바르게 나열한 것은?",
+        options: [
+          "① 임→남→무→황→태→고→중",
+          "② 중→고→태→황→무→남→임",
+          "③ 황→태→고→중→임→남→무",
+          "④ 임→무→황→태→고→남→중"
+        ],
+        answer: 0,
+        feedback: {
+          correct: "완벽해! 임→남→무→황→태→고→중 순으로 점점 높아지지.",
+          wrong:   "낮은 음부터 순서대로: 임→남→무→황→태→고→중이야. 외워두면 편해!"
+        }
+      },
+      {
+        // Q9
+        narrative: "가장 낮은 소리가 으스스하게 울린다…",
+        question: "소금의 7음 중 가장 낮은 음의 이름은 무엇일까?",
+        options: ["① 중", "② 황", "③ 임", "④ 태"],
+        answer: 2,
+        feedback: {
+          correct: "'임'이 가장 낮은 음이야. 모든 구멍을 막았을 때 나는 소리지.",
+          wrong:   "가장 낮은 음은 '임'이야! 소금의 7음 중 첫 번째."
+        }
+      },
+      {
+        // Q10
+        narrative: "가장 높은 소리가 날카롭게 울려 퍼진다…",
+        question: "소금의 7음 중 가장 높은 음의 이름은 무엇일까?",
+        options: ["① 태", "② 고", "③ 황", "④ 중"],
+        answer: 3,
+        feedback: {
+          correct: "'중'이 가장 높은 음이야! 모든 구멍을 열었을 때 나는 소리지.",
+          wrong:   "가장 높은 음은 '중'이야! 임→남→무→황→태→고→중에서 마지막."
+        }
+      },
+      {
+        // Q11
+        narrative: "중간 어딘가에서 소리가 멈춘다…",
+        question: "소금의 7음 중 정중앙(4번째) 음의 이름은?",
+        options: ["① 무", "② 황", "③ 남", "④ 태"],
+        answer: 1,
+        feedback: {
+          correct: "맞아! 임·남·무·<strong>황</strong>·태·고·중에서 정가운데가 '황'이야.",
+          wrong:   "임→남→무→황→태→고→중에서 4번째, 정가운데는 '황'이야."
+        }
+      },
+      {
+        // Q12
+        narrative: "율명 두 개가 나란히 떠올라 빛난다…",
+        question: "소금의 7음 음계에서 '무'는 몇 번째 음일까?",
+        options: ["① 2번째", "② 3번째", "③ 4번째", "④ 5번째"],
+        answer: 1,
+        feedback: {
+          correct: "정답! 임(1)→남(2)→무(3)→황(4)→태(5)→고(6)→중(7). '무'는 3번째 음이야.",
+          wrong:   "임→남→무 순서로 세어보면 '무'는 3번째야!"
+        }
+      },
+      {
+        // Q13
+        narrative: "율명 두 개가 나란히 떠올라 빛난다…",
+        question: "'황'과 '고' 사이에 있는 음의 이름은? (음계 순서 기준)",
+        options: ["① 남", "② 무", "③ 태", "④ 중"],
+        answer: 2,
+        feedback: {
+          correct: "정답! 임→남→무→황→<strong>태</strong>→고→중에서 황과 고 사이에 '태'가 있어.",
+          wrong:   "임→남→무→황→태→고→중 순서에서 황과 고 사이에 있는 음은 '태'야!"
+        }
+      },
+      {
+        // Q14 — 2단계 마무리
+        narrative: "봉인의 멜로디가 공중에 떠오른다… 순서를 맞혀야 문이 열린다…",
+        question: "🔐 2단계 최종 암호: 다음 중 소금 7음 음계에 존재하지 않는 율명은?",
+        options: ["① 남 (南)", "② 고 (高)", "③ 태 (太)", "④ 린 (?)"],
+        answer: 3,
+        feedback: {
+          correct: "찾아냈다! '린'은 소금 음계에 없어. 7음은 임·남·무·황·태·고·중이야. 2단계 통과!",
+          wrong:   "'린'은 소금의 음계에 없는 이름이야! 7음은 임→남→무→황→태→고→중."
+        }
+      }
+    ]
+  },
+
+  // ══════════════════════════════════════════════════
+  // 3단계: 소금 운지법의 방
+  // ══════════════════════════════════════════════════
+  {
+    id: 3,
+    title: "귀신의 손가락: 소금 운지법의 방",
+    deco: "운지법 (● = 막음 / ○ = 열림)",
+    story:
+      `불이 완전히 꺼진다.\n\n` +
+      `어둠 속에서 창백한 손가락들이 둥둥 떠오른다.\n\n` +
+      `"딱… 딱…"\n\n` +
+      `소금의 구멍을 막았다 열었다 한다.\n\n` +
+      `<strong>"내 손을 따라 할 수 있겠느냐…<br>● 은 막음, ○ 은 열림이다."</strong>\n\n` +
+      `<em>왼손(위 3개) 오른손(아래 3개) 순서로 표시된다.</em>`,
+    clearIcon: null,
+    clearTitle: null,
+    clearText: null,
+    questions: [
+      {
+        // Q15
+        narrative: "창백한 손이 소금을 옆으로 비껴 쥔다…",
+        question: "소금 운지 기호에서 '●●● ●●●'의 의미는?",
+        fingering: "●●● ●●●",
+        fingeringLabel: "왼손(위) · 오른손(아래)",
+        options: [
+          "① 왼손 3개만 막고 오른손은 모두 열었다.",
+          "② 앞면 6개 구멍을 모두 막았다.",
+          "③ 앞면 6개 구멍을 모두 열었다.",
+          "④ 오른손 3개만 막고 왼손은 모두 열었다."
+        ],
+        answer: 1,
+        feedback: {
+          correct: "정확해! ●●● ●●● = 앞면 6개 구멍을 전부 막은 상태야.",
+          wrong:   "● = 막음, ○ = 열림! ●●● ●●●는 앞면 6개 전부 막은 거야."
+        }
+      },
+      {
+        // Q16
+        narrative: "낮고 무거운 소리… '모두 막아라… 가장 낮은 소리를 불어라…'",
+        question: "●●● ●●● 운지로 소금을 불면 어떤 음이 날까?",
+        fingering: "●●● ●●●",
+        fingeringLabel: "모두 막기",
+        options: ["① 중 (가장 높은 음)", "② 황 (중간 음)", "③ 임 (가장 낮은 음)", "④ 태"],
+        answer: 2,
+        feedback: {
+          correct: "맞아! 모두 막으면(●●● ●●●) '임'— 소금에서 가장 낮은 음이 나.",
+          wrong:   "모두 막으면 가장 낮은 음인 '임'이 나! 막을수록 낮아진다고 기억해."
+        }
+      },
+      {
+        // Q17
+        narrative: "날카로운 소리가 귀를 찌른다… '모두 열어라…'",
+        question: "○○○ ○○○ 운지로 소금을 불면 어떤 음이 날까?",
+        fingering: "○○○ ○○○",
+        fingeringLabel: "모두 열기",
+        options: ["① 임 (가장 낮은 음)", "② 황", "③ 태", "④ 중 (가장 높은 음)"],
+        answer: 3,
+        feedback: {
+          correct: "정확해! 모두 열면(○○○ ○○○) '중'— 소금에서 가장 높은 음이 나.",
+          wrong:   "모두 열면 가장 높은 음 '중'이 나! 열수록 높아져."
+        }
+      },
+      {
+        // Q18
+        narrative: "귀신이 명령한다… '황을 연주해라…'",
+        question: "소금으로 '황'을 연주하려면 어떻게 해야 할까?",
+        fingering: "●●● ○○○",
+        fingeringLabel: "황 운지",
+        options: [
+          "① ●●● ●●● (전부 막기)",
+          "② ●●● ○○○ (왼손만 막기)",
+          "③ ○○○ ●●● (오른손만 막기)",
+          "④ ○○○ ○○○ (전부 열기)"
+        ],
+        answer: 1,
+        feedback: {
+          correct: "정답! ●●● ○○○ — 왼손 3개는 막고, 오른손 3개는 여는 게 '황'이야.",
+          wrong:   "황 = ●●● ○○○! 왼손(위 3개)은 막고, 오른손(아래 3개)은 열어."
+        }
+      },
+      {
+        // Q19
+        narrative: "마지막으로 거대한 손이 나타난다… '이것이 마지막 음이다…'",
+        question: "다음 운지 중 '남'에 해당하는 것은? (임 다음 두 번째 낮은 음)",
+        options: [
+          "① ●●● ●●● (전부 막기)",
+          "② ●●● ●●○ (5개 막기)",
+          "③ ●●● ●○○ (4개 막기)",
+          "④ ○○○ ○○○ (전부 열기)"
+        ],
+        answer: 1,
+        feedback: {
+          correct: "맞아! 임(●●● ●●●)에서 오른손 맨 아래 구멍 하나만 열면(●●● ●●○) 두 번째 음 '남'이 나.",
+          wrong:   "남 = ●●● ●●○! 전부 막은 임에서 오른손 아랫구멍 하나만 열면 돼."
+        }
+      }
+    ]
+  }
+];
+
+// ============================================================
+// 최종 문제 (Q20) — 소금 운지법 종합
+// ============================================================
+const FINAL_QUESTION = {
+  narrative: "음악실 전체가 흔들린다… 소금의 모든 것을 합쳐라…",
+  question:
+    "🔐 [최종 탈출 암호] 소금으로 '임'을 연주할 때 막는 앞면 구멍 수(A)와, " +
+    "'중'을 연주할 때 막는 앞면 구멍 수(B)를 합치면?",
+  fingering: "임: ●●● ●●●   /   중: ○○○ ○○○",
+  fingeringLabel: "떠올려봐!",
+  options: ["① 4", "② 5", "③ 6", "④ 7"],
+  answer: 2,
+  feedback: {
+    correct:
+      "임(●●● ●●●) = 앞면 6개 전부 막음 → A=6, " +
+      "중(○○○ ○○○) = 앞면 0개 막음 → B=0. " +
+      "6+0=6! 🎉 봉인 해제 성공!!",
+    wrong:
+      "임(●●● ●●●)은 6개 전부 막아, 중(○○○ ○○○)은 하나도 안 막아. 6+0=6!"
+  }
+};
+
+// ============================================================
+// 게임 상태
+// ============================================================
+let gameState = {
+  stage:          0,
+  questionIndex:  0,
+  score:          0,
+  totalAnswered:  0,
+  totalQuestions: 20,
+  timerInterval:  null,
+  timeLeft:       600,   // 10분
+  answered:       false,
+  isFinalQuestion: false
+};
+
+// ============================================================
+// 화면 전환
+// ============================================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ============================================================
+// 타이머
+// ============================================================
+function startTimer() {
+  clearInterval(gameState.timerInterval);
+  gameState.timerInterval = setInterval(() => {
+    gameState.timeLeft--;
+    updateTimerDisplay();
+    if (gameState.timeLeft <= 0) {
+      clearInterval(gameState.timerInterval);
+      gameOver();
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(gameState.timeLeft / 60);
+  const s = gameState.timeLeft % 60;
+  const el = document.getElementById('timer-display');
+  el.textContent = `⏳ ${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  if (gameState.timeLeft <= 120) el.classList.add('urgent');
+  else el.classList.remove('urgent');
+}
+
+// ============================================================
+// 진행 바 / 점수
+// ============================================================
+function updateProgressBar() {
+  document.getElementById('progress-bar').style.width =
+    (gameState.totalAnswered / gameState.totalQuestions * 100) + '%';
+}
+function updateScoreDisplay() {
+  document.getElementById('score-display').textContent =
+    `진행: ${gameState.totalAnswered}/${gameState.totalQuestions}`;
+}
+
+// ============================================================
+// 게임 시작
+// ============================================================
+function startGame() {
+  document.getElementById('hud').classList.add('visible');
+  startTimer();
+  gameState.stage = 1;
+  showStoryScreen(1);
+}
+
+// ============================================================
+// 스토리 화면
+// ============================================================
+function showStoryScreen(stageNum) {
+  const st = STAGES[stageNum - 1];
+  document.getElementById('story-stage-num').textContent = `[ ${stageNum}단계 ]`;
+  document.getElementById('story-title').textContent     = st.title;
+  document.getElementById('story-deco').textContent      = st.deco;
+  document.getElementById('story-text').innerHTML        = st.story.replace(/\n/g, '<br>');
+  document.getElementById('hud-stage-label').textContent = `${stageNum}단계: ${st.title}`;
+  showScreen('screen-story');
+}
+
+function startStageQuiz() {
+  gameState.questionIndex = 0;
+  gameState.answered = false;
+  showQuizScreen();
+}
+
+// ============================================================
+// 퀴즈 화면 렌더링
+// ============================================================
+function showQuizScreen() {
+  const isFinal = gameState.isFinalQuestion;
+  const q = isFinal ? FINAL_QUESTION : STAGES[gameState.stage - 1].questions[gameState.questionIndex];
+  const stageData = STAGES[gameState.stage - 1];
+  const totalInStage = stageData.questions.length;
+
+  // 배지 / 번호
+  document.getElementById('quiz-badge').textContent = isFinal ? '최종' : `${gameState.stage}단계`;
+  document.getElementById('quiz-qnum').textContent  = isFinal
+    ? 'Q20 / 20'
+    : `Q${gameState.questionIndex + 1} / ${totalInStage}`;
+
+  // 내러티브
+  document.getElementById('quiz-narrative').textContent = q.narrative || '';
+
+  // 문제
+  document.getElementById('quiz-question').textContent = q.question;
+
+  // 운지 시각화 (있을 때만)
+  const fa = document.getElementById('fingering-area');
+  if (q.fingering) {
+    fa.innerHTML = `
+      <div class="fingering-display">
+        ${q.fingering}
+        <span>${q.fingeringLabel || ''}</span>
+      </div>`;
+  } else {
+    fa.innerHTML = '';
+  }
+
+  // 선택지 버튼 생성
+  const grid = document.getElementById('options-grid');
+  grid.innerHTML = '';
+  q.options.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.textContent = opt;
+    btn.onclick = () => selectAnswer(idx, btn, q);
+    grid.appendChild(btn);
+  });
+
+  // 피드백 / 다음 버튼 초기화
+  document.getElementById('feedback-box').className = 'feedback-box';
+  document.getElementById('feedback-box').innerHTML = '';
+  document.getElementById('btn-next').className = 'btn-next';
+  document.getElementById('quiz-card').className = 'quiz-card';
+  document.getElementById('screen-quiz').classList.toggle('final-stage', isFinal);
+
+  gameState.answered = false;
+  showScreen('screen-quiz');
+}
+
+// ============================================================
+// 답 선택 처리
+// ============================================================
+function selectAnswer(selectedIdx, clickedBtn, question) {
+  if (gameState.answered) return;
+  gameState.answered = true;
+
+  const isCorrect = selectedIdx === question.answer;
+  const allBtns   = document.querySelectorAll('.option-btn');
+  allBtns.forEach(b => b.disabled = true);
+
+  const card = document.getElementById('quiz-card');
+  const fb   = document.getElementById('feedback-box');
+
+  if (isCorrect) {
+    // ✅ 정답
+    clickedBtn.classList.add('correct');
+    card.classList.add('glow-green');
+    fb.className = 'feedback-box correct show';
+    fb.innerHTML = `<span class="feedback-icon">✅</span>${question.feedback.correct}`;
+    gameState.score++;
+    gameState.totalAnswered++;
+    playCorrectSound();
+    updateProgressBar();
+    updateScoreDisplay();
+
+    // 다음 버튼
+    const nextBtn = document.getElementById('btn-next');
+    nextBtn.className = 'btn-next show';
+
+    if (gameState.isFinalQuestion) {
+      nextBtn.textContent = '🎶 탈출 성공!';
+      nextBtn.onclick = () => victory();
+    } else {
+      const stageData    = STAGES[gameState.stage - 1];
+      const isLastInStage = gameState.questionIndex === stageData.questions.length - 1;
+      if (isLastInStage && gameState.stage < 3)       nextBtn.textContent = '단계 클리어! →';
+      else if (isLastInStage && gameState.stage === 3) nextBtn.textContent = '최종 도전! →';
+      else                                              nextBtn.textContent = '다음 문제 →';
+      nextBtn.onclick = nextQuestion;
+    }
+
+  } else {
+    // ❌ 오답 — 제재 후 재도전
+    clickedBtn.classList.add('wrong');
+    card.classList.add('shake');
+    fb.className = 'feedback-box wrong show';
+    fb.innerHTML = `<span class="feedback-icon">❌</span>${question.feedback.wrong} <strong style="color:#ff9988">⏳ -10초!</strong>`;
+    playWrongSound();
+    applyTimePenalty();
+
+    setTimeout(() => {
+      card.classList.remove('shake');
+      allBtns.forEach(b => {
+        if (b !== clickedBtn) b.disabled = false;
+      });
+      gameState.answered = false; // 재도전 허용
+    }, 900);
+  }
+}
+
+// ============================================================
+// 다음 문제
+// ============================================================
+function nextQuestion() {
+  const stageData = STAGES[gameState.stage - 1];
+  gameState.questionIndex++;
+
+  if (gameState.questionIndex < stageData.questions.length) {
+    showQuizScreen();
+  } else if (gameState.stage < 3) {
+    showClearScreen();
+  } else {
+    showFinalScreen();
+  }
+}
+
+// ============================================================
+// 클리어 화면
+// ============================================================
+function showClearScreen() {
+  const st = STAGES[gameState.stage - 1];
+  document.getElementById('clear-icon').textContent  = st.clearIcon;
+  document.getElementById('clear-title').textContent = st.clearTitle;
+  document.getElementById('clear-text').innerHTML    = st.clearText.replace(/\n/g, '<br>');
+  showScreen('screen-clear');
+}
+
+function proceedAfterClear() {
+  gameState.stage++;
+  gameState.questionIndex = 0;
+  document.getElementById('hud-stage-label').textContent =
+    `${gameState.stage}단계: ${STAGES[gameState.stage - 1].title}`;
+  showStoryScreen(gameState.stage);
+}
+
+// ============================================================
+// 최종 문제
+// ============================================================
+function showFinalScreen() {
+  showScreen('screen-final');
+}
+
+function startFinalQuestion() {
+  gameState.isFinalQuestion = true;
+  showQuizScreen();
+}
+
+// ============================================================
+// 승리 / 게임 오버
+// ============================================================
+function victory() {
+  clearInterval(gameState.timerInterval);
+  document.getElementById('hud').classList.remove('visible');
+  const m = Math.floor(gameState.timeLeft / 60);
+  const s = gameState.timeLeft % 60;
+  document.getElementById('victory-score').innerHTML =
+    `⏳ 남은 시간: <strong style="color:var(--teal-glow);font-size:1.1em">${String(m).padStart(2,'0')}분 ${String(s).padStart(2,'0')}초</strong>`;
+  showScreen('screen-victory');
+  launchConfetti();
+  playVictorySound();
+}
+
+function gameOver() {
+  clearInterval(gameState.timerInterval);
+  document.getElementById('hud').classList.remove('visible');
+  document.getElementById('gameover-score').innerHTML =
+    `진행: ${gameState.totalAnswered} / ${gameState.totalQuestions} 문제`;
+  showScreen('screen-gameover');
+}
+
+function resetGame() {
+  clearInterval(gameState.timerInterval);
+  gameState = {
+    stage: 0, questionIndex: 0, score: 0, totalAnswered: 0,
+    totalQuestions: 20, timerInterval: null, timeLeft: 600,
+    answered: false, isFinalQuestion: false
+  };
+  document.getElementById('progress-bar').style.width  = '0%';
+  document.getElementById('score-display').textContent = '진행: 0/20';
+  document.getElementById('timer-display').textContent = '⏳ 10:00';
+  document.getElementById('timer-display').classList.remove('urgent');
+  document.getElementById('hud').classList.remove('visible');
+  document.getElementById('confetti-container').innerHTML = '';
+  document.getElementById('screen-quiz').classList.remove('final-stage');
+  showScreen('screen-intro');
+}
+
+// ============================================================
+// 오답 제재: -10초 + 시각 효과
+// ============================================================
+function applyTimePenalty() {
+  gameState.timeLeft = Math.max(0, gameState.timeLeft - 10);
+  updateTimerDisplay();
+
+  const flash   = document.getElementById('penalty-flash');
+  const popup   = document.getElementById('penalty-popup');
+  const timerEl = document.getElementById('timer-display');
+  const hud     = document.getElementById('hud');
+
+  [flash, popup, timerEl, hud].forEach(el => {
+    const cls = el === flash ? 'flash' : el === popup ? 'show'
+      : el === timerEl ? 'penalty-shake' : 'penalty-border';
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
+  });
+
+  setTimeout(() => {
+    flash.classList.remove('flash');
+    popup.classList.remove('show');
+    timerEl.classList.remove('penalty-shake');
+    hud.classList.remove('penalty-border');
+  }, 1000);
+
+  if (gameState.timeLeft <= 0) {
+    setTimeout(() => { clearInterval(gameState.timerInterval); gameOver(); }, 800);
+  }
+}
+
+// ============================================================
+// 폭죽
+// ============================================================
+function launchConfetti() {
+  const c = document.getElementById('confetti-container');
+  c.innerHTML = '';
+  const colors = ['#1a4acc','#3d8cff','#00d4c8','#c8b84b','#ffffff','#00cc88'];
+  for (let i = 0; i < 90; i++) {
+    const p = document.createElement('div');
+    p.className = 'confetti-piece';
+    p.style.left              = Math.random() * 100 + 'vw';
+    p.style.backgroundColor   = colors[Math.floor(Math.random() * colors.length)];
+    p.style.animationDuration = (Math.random() * 2 + 1.5) + 's';
+    p.style.animationDelay    = (Math.random() * 1.5) + 's';
+    p.style.width             = (Math.random() * 8 + 4) + 'px';
+    p.style.height            = (Math.random() * 14 + 6) + 'px';
+    c.appendChild(p);
+  }
+  setTimeout(() => { c.innerHTML = ''; }, 5000);
+}
+
+// ============================================================
+// 효과음 (Web Audio API)
+// ============================================================
+function getAudioCtx() {
+  if (!window._audioCtx)
+    window._audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return window._audioCtx;
+}
+
+/** 정답 효과음 — 맑고 높은 소금 느낌 */
+function playCorrectSound() {
+  try {
+    const ctx = getAudioCtx();
+    [523.25, 659.25, 783.99].forEach((freq, i) => {
+      const osc  = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.1);
+      gain.gain.setValueAtTime(0.13, ctx.currentTime + i * 0.1);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.1 + 0.45);
+      osc.start(ctx.currentTime + i * 0.1);
+      osc.stop(ctx.currentTime + i * 0.1 + 0.5);
+    });
+  } catch(e) {}
+}
+
+/** 오답 효과음 */
+function playWrongSound() {
+  try {
+    const ctx  = getAudioCtx();
+    const osc  = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(130, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(60, ctx.currentTime + 0.35);
+    gain.gain.setValueAtTime(0.18, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + 0.45);
+  } catch(e) {}
+}
+
+/**
+ * 🎶 엔딩 승리 효과음
+ * 소금 음계 임→남→무→황→태→고→중 모티프 상승 팡파레
+ */
+function playVictorySound() {
+  try {
+    const ctx = getAudioCtx();
+    // 소금 7음 느낌 — 맑은 사인파로 상승
+    const notes = [
+      [392,  0.00, 0.20],  // 임 느낌
+      [440,  0.20, 0.20],  // 남
+      [494,  0.40, 0.20],  // 무
+      [523,  0.60, 0.25],  // 황
+      [587,  0.85, 0.20],  // 태
+      [659,  1.05, 0.25],  // 고
+      [784,  1.30, 0.55],  // 중 (가장 높게, 길게)
+      [784,  1.85, 0.15],
+      [1047, 2.00, 0.80],  // 한 옥타브 위 중 — 여운
+    ];
+    notes.forEach(([freq, start, dur]) => {
+      const osc  = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + start);
+      gain.gain.setValueAtTime(0, ctx.currentTime + start);
+      gain.gain.linearRampToValueAtTime(0.16, ctx.currentTime + start + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + start + dur);
+      osc.start(ctx.currentTime + start);
+      osc.stop(ctx.currentTime + start + dur + 0.05);
+    });
+  } catch(e) {}
+}
+
+// ============================================================
+// 초기화
+// ============================================================
+showScreen('screen-intro');
+</script>
+</body>
+</html>
